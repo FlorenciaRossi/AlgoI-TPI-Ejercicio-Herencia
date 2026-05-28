@@ -1,0 +1,36 @@
+import bandejaDeSalida.bandejaDeSalida
+import notification.SmsNotification
+
+
+describe "Tests de Detector de Spam" {
+
+    test "El sistema detecta spam cuando dos mensajes son iguales" {
+
+        const sms1 = new SmsNotification(sender="999", receiver="888", message="Promo")
+        const sms2 = new SmsNotification(sender="999", receiver="888", message="Promo")
+
+        bandejaDeSalida.enviar(sms1)
+        bandejaDeSalida.enviar(sms2)
+
+        assert.equals(1, bandejaDeSalida.enviados().size())
+    }
+
+    test "El sistema detecta spam cuando dos mensajes son iguales con mutación de objetos" {
+        // FALLA. Lo cual demuestra el peligro de mutar los objetos.
+        const sms1 = new SmsNotification(sender="999", receiver="888", message="Promo")
+        const sms2 = new SmsNotification(sender="999", receiver="888", message="Promo")
+
+        bandejaDeSalida.enviar(sms1)
+        sms1.message("SuperPromo")
+        
+        bandejaDeSalida.enviar(sms2)
+
+        assert.equals(1, bandejaDeSalida.enviados().size())
+    }
+
+  test "Identidad: Un mismo objeto siempre es igual a sí mismo" {
+    const sms = new SmsNotification(sender="123", receiver="456", message="Test")
+    
+    assert.that(sms == sms)
+  }
+}
